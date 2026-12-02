@@ -1,0 +1,37 @@
+# 灰度保护网页：Docker Compose 启动入口
+#
+#   docker compose up --build          # 构建并启动网页（宿主 8080 -> 容器 80）
+#   浏览器访问 http://localhost:8080
+#
+# 在容器内运行核心自测（重叠补偿 / 无解 / 随机对拍 / 满规模）：
+#   docker compose --profile test run --rm selftest
+#
+# 如需改宿主端口： PORT=9090 docker compose up --build
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: gray-exposure-protect:latest
+    container_name: gray-exposure-protect-web
+    ports:
+      - "${PORT:-8080}:80"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # 可选：复用构建阶段在容器里跑 scripts/selfcheck.ts
+  selftest:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: build
+    image: gray-exposure-protect:build
+    container_name: gray-exposure-protect-selftest
+    profiles: ["test"]
+    working_dir: /app
+    command: ["npm", "run", "selftest"]

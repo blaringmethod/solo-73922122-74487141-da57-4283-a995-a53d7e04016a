@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>灰度保护 · 曝光框联动调档</title>
+    <meta
+      name="description"
+      content="载入 8 位灰度 PNG，绘制最多 8 个重叠矩形曝光框，设置 -3..3 档位，点选最多 24 个保护样点并填写灰度闭区间，求解选中框的可用档并最小化联动改档。"
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="logo" aria-hidden="true">◐</span>
+          <div class="brand-text">
+            <h1>灰度保护 · 曝光框联动调档</h1>
+            <p>
+              载入 8 位灰度 PNG → 画最多 8 个可重叠曝光框（档位 −3…3）→
+              点选最多 24 个保护样点并填灰度闭区间 → 选框求可用档 → 一键最小联动更新
+            </p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <input type="file" id="fileInput" accept="image/png,.png" hidden />
+          <button id="loadBtn" class="btn primary" type="button">载入灰度 PNG</button>
+          <button id="clearBtn" class="btn ghost" type="button" disabled>清空全部</button>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="stage-card" aria-label="图片与绘图画布">
+          <div class="toolbar">
+            <div class="tool-group" role="group" aria-label="工具">
+              <button class="tool-btn active" type="button" data-tool="select" title="选择、拖动框与样点">
+                <span class="tool-ico">↖</span> 选择/移动
+              </button>
+              <button class="tool-btn" type="button" data-tool="box" title="按住拖拽绘制矩形曝光框（最多 8 个，可重叠）">
+                <span class="tool-ico">▭</span> 画曝光框
+              </button>
+              <button class="tool-btn" type="button" data-tool="sample" title="点击图片放置保护样点（最多 24 个）">
+                <span class="tool-ico">◎</span> 加保护样点
+              </button>
+            </div>
+            <div class="stage-meta" id="stageMeta">尚未载入图片</div>
+          </div>
+
+          <div class="canvas-wrap" id="canvasWrap">
+            <canvas id="canvas" aria-label="灰度图片画布"></canvas>
+            <div class="drop-hint" id="dropHint">
+              <div class="drop-hint-inner">
+                <div class="drop-ico">🖼</div>
+                <p>点击右上角「载入灰度 PNG」</p>
+                <p class="muted">或将 8 位灰度 PNG 直接拖入此处</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="statusbar" id="statusbar" role="status" aria-live="polite">
+            准备就绪：请先载入一张 8 位灰度 PNG。
+          </div>
+        </section>
+
+        <aside class="side" aria-label="控制面板">
+          <section class="panel">
+            <div class="panel-head">
+              <h2>曝光框 <span class="hint-inline">可重叠 · 档位 −3…3</span></h2>
+              <span class="count" id="boxCount">0 / 8</span>
+            </div>
+            <div class="panel-body" id="boxList"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <h2>保护样点 <span class="hint-inline">灰度闭区间 · 未舍入核对</span></h2>
+              <span class="count" id="sampleCount">0 / 24</span>
+            </div>
+            <div class="panel-body" id="sampleList"></div>
+          </section>
+
+          <section class="panel solver-panel">
+            <div class="panel-head">
+              <h2>选中框的可用档</h2>
+              <span class="count" id="solverSel">未选框</span>
+            </div>
+            <div id="applyBanner"></div>
+            <div class="panel-body" id="solverBody"></div>
+          </section>
+        </aside>
+      </main>
+
+      <footer class="footer">
+        <span>
+          判定规则：样点变换灰度 = 原始灰度 × 2<sup>总档数</sup>，总档数 =
+          覆盖该点的全部框现用档之和；区间按<strong>未舍入</strong>灰度做闭区间比较。
+          任何改框、改档、增删改样点或区间都会使旧选项作废。
+        </span>
+      </footer>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
